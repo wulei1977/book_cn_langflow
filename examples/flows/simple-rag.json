@@ -1,0 +1,182 @@
+{
+  "name": "简单RAG应用",
+  "description": "一个基础的检索增强生成应用，展示文档加载、分割、向量化和检索的完整流程",
+  "data": {
+    "nodes": [
+      {
+        "id": "text-loader-1",
+        "type": "TextLoader",
+        "position": {
+          "x": 100,
+          "y": 100
+        },
+        "data": {
+          "file_path": "data/document.txt",
+          "encoding": "utf-8"
+        }
+      },
+      {
+        "id": "text-splitter-1",
+        "type": "RecursiveCharacterTextSplitter",
+        "position": {
+          "x": 300,
+          "y": 100
+        },
+        "data": {
+          "chunk_size": 1000,
+          "chunk_overlap": 200,
+          "separators": ["\n\n", "\n", " ", ""]
+        }
+      },
+      {
+        "id": "embeddings-1",
+        "type": "OpenAIEmbeddings",
+        "position": {
+          "x": 500,
+          "y": 100
+        },
+        "data": {
+          "model": "text-embedding-ada-002",
+          "openai_api_key": "${OPENAI_API_KEY}"
+        }
+      },
+      {
+        "id": "vectorstore-1",
+        "type": "ChromaVectorStore",
+        "position": {
+          "x": 700,
+          "y": 100
+        },
+        "data": {
+          "collection_name": "documents",
+          "persist_directory": "./chroma_db"
+        }
+      },
+      {
+        "id": "chat-input-1",
+        "type": "ChatInput",
+        "position": {
+          "x": 100,
+          "y": 300
+        },
+        "data": {
+          "input_value": ""
+        }
+      },
+      {
+        "id": "retriever-1",
+        "type": "VectorStoreRetriever",
+        "position": {
+          "x": 300,
+          "y": 300
+        },
+        "data": {
+          "search_type": "similarity",
+          "k": 3
+        }
+      },
+      {
+        "id": "prompt-template-1",
+        "type": "PromptTemplate",
+        "position": {
+          "x": 500,
+          "y": 300
+        },
+        "data": {
+          "template": "基于以下上下文信息回答问题。如果上下文中没有相关信息，请说明你不知道。\n\n上下文：\n{context}\n\n问题：{question}\n\n回答：",
+          "input_variables": ["context", "question"]
+        }
+      },
+      {
+        "id": "llm-1",
+        "type": "OpenAI",
+        "position": {
+          "x": 700,
+          "y": 300
+        },
+        "data": {
+          "model_name": "gpt-3.5-turbo",
+          "temperature": 0.7,
+          "max_tokens": 1000,
+          "openai_api_key": "${OPENAI_API_KEY}"
+        }
+      },
+      {
+        "id": "chat-output-1",
+        "type": "ChatOutput",
+        "position": {
+          "x": 900,
+          "y": 300
+        },
+        "data": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge-1",
+        "source": "text-loader-1",
+        "sourceHandle": "documents",
+        "target": "text-splitter-1",
+        "targetHandle": "documents"
+      },
+      {
+        "id": "edge-2",
+        "source": "text-splitter-1",
+        "sourceHandle": "documents",
+        "target": "embeddings-1",
+        "targetHandle": "documents"
+      },
+      {
+        "id": "edge-3",
+        "source": "embeddings-1",
+        "sourceHandle": "embeddings",
+        "target": "vectorstore-1",
+        "targetHandle": "embeddings"
+      },
+      {
+        "id": "edge-4",
+        "source": "vectorstore-1",
+        "sourceHandle": "vectorstore",
+        "target": "retriever-1",
+        "targetHandle": "vectorstore"
+      },
+      {
+        "id": "edge-5",
+        "source": "chat-input-1",
+        "sourceHandle": "message",
+        "target": "retriever-1",
+        "targetHandle": "query"
+      },
+      {
+        "id": "edge-6",
+        "source": "retriever-1",
+        "sourceHandle": "documents",
+        "target": "prompt-template-1",
+        "targetHandle": "context"
+      },
+      {
+        "id": "edge-7",
+        "source": "chat-input-1",
+        "sourceHandle": "message",
+        "target": "prompt-template-1",
+        "targetHandle": "question"
+      },
+      {
+        "id": "edge-8",
+        "source": "prompt-template-1",
+        "sourceHandle": "prompt",
+        "target": "llm-1",
+        "targetHandle": "prompt"
+      },
+      {
+        "id": "edge-9",
+        "source": "llm-1",
+        "sourceHandle": "text",
+        "target": "chat-output-1",
+        "targetHandle": "message"
+      }
+    ]
+  },
+  "is_component": false
+}
+
